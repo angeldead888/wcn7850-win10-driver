@@ -22,7 +22,7 @@ static void Words(const uint8_t *b, const uint32_t *w, unsigned n, int line)
 static void TestBodies(void)
 {
     uint8_t b[64];
-    static const uint32_t del[5] = { 0x6002, 0x0062000C, 0, 0xa7b21d36, 0x0000ddfc };
+    static const uint32_t del[5] = { 0x6002, 0x0062000C, 0, 0x00000002, 0x00000200 };
     static const uint32_t down[3] = { 0x5007, 0x005E0004, 0 };
     static const uint32_t stop[3] = { 0x5006, 0x005D0004, 1 };
     memset(b, 0xEE, sizeof(b));
@@ -64,7 +64,7 @@ static void TestEvents(void)
     W32(b + 4, 0x002A0004);
     CHECK(WcnM7VdevStopped(b, 12, &vdev) == 0);          /* another tag */
 
-    W32(b, 0x6007); W32(b + 4, 0x01C3000C); W32(b + 8, 0); W32(b + 12, 0xa7b21d36); W32(b + 16, 0x0000ddfc);
+    W32(b, 0x6007); W32(b + 4, 0x01C3000C); W32(b + 8, 0); W32(b + 12, 0x00000002); W32(b + 16, 0x00000200);
     memset(mac, 0, 6);
     vdev = 99;
     CHECK(WcnM7PeerDeleteResp(b, 20, &vdev, mac) == 1 && vdev == 0 && memcmp(mac, Bssid, 6) == 0);
@@ -77,7 +77,7 @@ static void TestUnmap(void)
 {
     uint8_t b[16];
     WcnPeerUnmap u;
-    W32(b, 0x00050004); W32(b + 4, 0xa7b21d36); W32(b + 8, 0x0000ddfc);
+    W32(b, 0x00050004); W32(b + 4, 0x00000002); W32(b + 8, 0x00000200);
     CHECK(WcnM7PeerUnmap(b, 12, &u) == 1 && u.type == 4 && u.vdev_id == 0 && u.peer_id == 5 &&
           memcmp(u.mac, Bssid, 6) == 0);
     CHECK(WcnM7PeerUnmap(b, 11, &u) == -1);

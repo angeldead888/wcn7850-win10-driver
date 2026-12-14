@@ -131,7 +131,7 @@ int main(void)
         /* cmd, TLV 0x56/44, vdev 0, type STA 2, subtype 0, mac (2 words), num_cfg_txrx_streams 2, pdev 0,
            mbssid_flags 0 (MBSS bit set), mbssid_tx_vdev 0, vdev_stats_id_valid 0, vdev_stats_id 0,
            ARRAY_STRUCT 0x12/32, TXRX_STREAMS 0x19B/12 band 0 tx 2 rx 2, band 1 tx 2 rx 2 */
-        static const uint32_t create[22] = {0x00005001, 0x0056002C, 0, 2, 0, 0x057513C4, 0x0000991A, 2, 0, 0, 0,
+        static const uint32_t create[22] = {0x00005001, 0x0056002C, 0, 2, 0, 0x00000002, 0x00000100, 2, 0, 0, 0,
                                             0, 0, 0x00120020, 0x019B000C, 0, 2, 2, 0x019B000C, 1, 2, 2};
         static const uint32_t encap[5] = {0x00005008, 0x005F000C, 0, 0x30, 1};
         static const uint32_t decap[5] = {0x00005008, 0x005F000C, 0, 0x5B, 1};

@@ -23,12 +23,12 @@ static void TestBodies(void)
 {
     uint8_t b[64];
     static const uint32_t create[9] = {
-        0x6001, 0x00610010, 0, 0xa7b21d36, 0x0000ddfc, 0, 0x00120008, 0x03D50004, 0 };
-    static const uint32_t route[7] = { 0x6004, 0x00640014, 0, 0xa7b21d36, 0x0000ddfc, 0x13, 3 };
+        0x6001, 0x00610010, 0, 0x00000002, 0x00000200, 0, 0x00120008, 0x03D50004, 0 };
+    static const uint32_t route[7] = { 0x6004, 0x00640014, 0, 0x00000002, 0x00000200, 0x13, 3 };
     static const uint32_t reorder[11] = {
-        0x6013, 0x02250024, 0, 0xa7b21d36, 0x0000ddfc, 5, 0x12345000 + 5 * 512, 0, 5, 1, 1 };
+        0x6013, 0x02250024, 0, 0x00000002, 0x00000200, 5, 0x12345000 + 5 * 512, 0, 5, 1, 1 };
     static const uint32_t nonqos[11] = {
-        0x6013, 0x02250024, 0, 0xa7b21d36, 0x0000ddfc, 16, 0x12345000 + 16 * 512, 0, 16, 1, 1 };
+        0x6013, 0x02250024, 0, 0x00000002, 0x00000200, 16, 0x12345000 + 16 * 512, 0, 16, 1, 1 };
     memset(b, 0xAA, sizeof(b));
     CHECK(WcnM5a2StepBody(0, Mac, 0, b, sizeof(b)) == 36);
     Words(b, create, 9, __LINE__);
@@ -93,8 +93,8 @@ static void TestPeerMap(void)
     uint8_t m[16];
     WcnPeerMap p;
     W32(m, 0x0005001E);              /* PEER_MAP2, vdev 0, peer 5 */
-    W32(m + 4, 0xa7b21d36);
-    W32(m + 8, 0x0043ddfc);          /* mac h16, hw peer 0x43 */
+    W32(m + 4, 0x00000002);
+    W32(m + 8, 0x00430200);          /* mac h16, hw peer 0x43 */
     W32(m + 12, 0x00010123);         /* ast hash 0x123, next hop bit */
     CHECK(WcnM5a2PeerMap(m, 16, &p) == 1);
     CHECK(p.type == 0x1E && p.vdev_id == 0 && p.peer_id == 5 && p.hw_peer_id == 0x43 && p.ast_hash == 0x123);

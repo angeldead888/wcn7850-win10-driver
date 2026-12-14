@@ -121,7 +121,7 @@ static void TestMgmtRx(void)
     CHECK(WcnM4dMgmtRx(b, n, &rx) == 1);
     CHECK(rx.chan_freq == 2437 && rx.channel == 6 && rx.snr == 42 && rx.rssi == -54 && rx.buf_len == 50);
     CHECK(rx.fc == 0x0080 && rx.has_ssid && rx.ssid_len == 6 && memcmp(rx.ssid, "LINK 2", 6) == 0);
-    CHECK(memcmp(rx.bssid, "\x84\xd8\x1b\x9e\x0d\x57", 6) == 0);
+    CHECK(memcmp(rx.bssid, "\x02\x00\x00\x00\x00\x04", 6) == 0);
     CHECK(rx.frame == b + 80);
     n = MgmtRx(b, 200);                                  /* buf_len beyond ARRAY_BYTE */
     CHECK(WcnM4dMgmtRx(b, n, &rx) == 0);

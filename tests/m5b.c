@@ -121,7 +121,7 @@ int main(void)
     n = WcnM5bPeerAssocBody(0, Ap, &p, 1, 2, b, sizeof(b));
     CHECK(n == 308);
     CHECK(R32(b) == WcnWmiCmdPeerAssoc && R32(b + 4) == ((uint32_t)WcnWmiTagPeerAssoc << 16 | 244));
-    CHECK(R32(b + 8) == 0xa7b21d36 && R32(b + 12) == 0xddfc && R32(b + 16) == 0 && R32(b + 20) == 1 && R32(b + 24) == 0);
+    CHECK(R32(b + 8) == 0x00000002 && R32(b + 12) == 0x0200 && R32(b + 16) == 0 && R32(b + 20) == 1 && R32(b + 24) == 0);
     CHECK(R32(b + 28) == 3 && R32(b + 32) == 0x1121 && R32(b + 36) == 1 && R32(b + 40) == 0 && R32(b + 44) == 0);
     CHECK(R32(b + 52) == 0 && R32(b + 56) == 1 && R32(b + 64) == WcnMode11A && R32(b + 76) == 8 && R32(b + 80) == 0);
     CHECK(R32(b + 252) == 0x00110008 && R32(b + 256) == 0x2418120C && R32(b + 260) == 0x6C604830);
@@ -149,7 +149,7 @@ int main(void)
     /* VDEV_UP */
     CHECK(WcnM5bVdevUpBody(0, 1, Ap, b, sizeof(b)) == 40);
     {
-        const uint32_t w[10] = {WcnWmiCmdVdevUp, (uint32_t)WcnWmiTagVdevUp << 16 | 32, 0, 1, 0xa7b21d36, 0xddfc, 0, 0, 0, 0};
+        const uint32_t w[10] = {WcnWmiCmdVdevUp, (uint32_t)WcnWmiTagVdevUp << 16 | 32, 0, 1, 0x00000002, 0x0200, 0, 0, 0, 0};
         for (int i = 0; i < 10; ++i) CHECK(R32(b + 4 * i) == w[i]);
     }
     /* frames */
