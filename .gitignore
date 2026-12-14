@@ -1,0 +1,54 @@
+# Build outputs
+x64/
+*.obj
+*.lib
+*.pdb
+*.ilk
+*.exe
+*.tlog/
+*.binlog
+*.log
+
+# Driver binaries and packages: build from source
+*.sys
+*.cat
+*.zip
+*.7z
+
+# Firmware and board data: never commit
+*.bin
+*.b64
+*.mbn
+*.elf
+
+# Keys and certificates
+*.pfx
+*.p12
+*.key
+*.pem
+*.cer
+*.snk
+authorized_keys
+id_rsa*
+id_ed25519*
+
+# Traces
+*.etl
+*.xml
+!*.vcxproj
+
+# build/: only notes, reports and the test scripts are tracked
+build/**
+!build/**/
+!build/**/*.md
+!build/ap/start-ap.sh
+!build/m6-5-test/run.cmd
+!build/m3b-test-*/run.cmd
+!build/m3b-test-*/m6.cmd
+!build/m3b-test-*/layout.cmd
+# local reference copies (see build/notes/sources.md)
+build/*-reference/
+build/net80211-m6/
+
+# Model test temp dirs
+.wcn-tests.*/

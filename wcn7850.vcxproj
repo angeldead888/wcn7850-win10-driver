@@ -1,0 +1,75 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="Current" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{EB2D14A9-5F7A-43CC-B88F-7CA8E75B31FE}</ProjectGuid>
+    <WindowsTargetPlatformVersion>10.0.19041.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ConfigurationType>Driver</ConfigurationType>
+    <DriverType>KMDF</DriverType>
+    <DriverTargetPlatform>Desktop</DriverTargetPlatform>
+    <PlatformToolset>WindowsKernelModeDriver10.0</PlatformToolset>
+    <TargetVersion>Windows10</TargetVersion>
+    <KMDF_VERSION_MAJOR>1</KMDF_VERSION_MAJOR>
+    <KMDF_VERSION_MINOR>31</KMDF_VERSION_MINOR>
+    <UseDebugLibraries>true</UseDebugLibraries>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <AdditionalIncludeDirectories>$(VC_VC_IncludePath);$(UniversalCRT_IncludePath);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>NDIS_MINIPORT_DRIVER=1;NDIS650_MINIPORT=1;NTDDI_VERSION=0x0A000008;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <WarningLevel>Level4</WarningLevel>
+    </ClCompile>
+    <Link>
+      <AdditionalDependencies>ndis.lib;cng.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="src\wcn.c" />
+    <ClCompile Include="src\bss.c" />
+    <ClCompile Include="src\bhie.c" />
+    <ClCompile Include="src\pci_windows.c" />
+    <ClCompile Include="src\bar_windows.c" />
+    <ClCompile Include="src\boot_protocol.c" />
+    <ClCompile Include="src\boot_mmio_windows.c" />
+    <ClCompile Include="src\firmware_windows.c" />
+    <ClCompile Include="src\boot_dma_windows.c" />
+    <ClCompile Include="src\mhi_host.c" />
+    <ClCompile Include="src\qrtr_m1.c" />
+    <ClCompile Include="src\wlfw_m2.c" />
+    <ClCompile Include="src\ce_m3a.c" />
+    <ClCompile Include="src\wmi_m3b.c" />
+    <ClCompile Include="src\htt_m4a.c" />
+    <ClCompile Include="src\wmi_m4b.c" />
+    <ClCompile Include="src\wmi_m4c.c" />
+    <ClCompile Include="src\wmi_m4d.c" />
+    <ClCompile Include="src\wmi_m5a.c" />
+    <ClCompile Include="src\wmi_m5a2.c" />
+    <ClCompile Include="src\wmi_m5b.c" />
+    <ClCompile Include="src\rsn.c" />
+    <ClCompile Include="src\wpa.c" />
+    <ClCompile Include="src\wpa_cng.c" />
+    <ClCompile Include="src\m6_step.c" />
+    <ClCompile Include="src\wmi_m6.c" />
+    <ClCompile Include="src\rx_m5c.c" />
+    <ClCompile Include="src\rx_pn.c" />
+    <ClCompile Include="src\m6_rekey.c" />
+    <ClCompile Include="src\reo_cmd.c" />
+    <ClCompile Include="src\d5b_r1.c" />
+    <ClCompile Include="src\wmi_m7.c" />
+    <ClCompile Include="src\tx_m5c2.c" />
+    <ClCompile Include="src\ndis_m5c.c" />
+    <ClCompile Include="src\tx_m5c3.c" />
+    <ClCompile Include="src\mhi_host_windows.c" />
+    <ClCompile Include="src\wdi_miniport.c" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

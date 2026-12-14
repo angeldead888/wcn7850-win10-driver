@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+work=$(mktemp -d .wcn-tests.XXXXXXXX)
+trap 'rm -rf "$work"' EXIT
+flags=(-std=c11 -O2 -Wall -Wextra -Werror -pedantic -fsanitize=undefined)
+cc "${flags[@]}" src/{wcn,bss,bhie}.c tests/check.c -o "$work/base"
+"$work/base"
+cc "${flags[@]}" -Wno-multichar -I tests/mock tests/dma_lifetime.c src/{bhie,boot_protocol,boot_dma_windows,boot_mmio_windows,mhi_host,mhi_host_windows}.c -o "$work/dma"
+"$work/dma"
+echo "PASS: DMA lifetime and split-image selection"
+cc "${flags[@]}" -I tests/mock tests/boot_session.c src/{boot_protocol,boot_mmio_windows}.c -o "$work/session"
+"$work/session"
+echo "PASS: cold-boot transfers, environment gates, faults and timeout"
+cc "${flags[@]}" tests/mhi_ring.c src/mhi_host.c -o "$work/rings"
+"$work/rings"
+echo "PASS: ring layouts, alignment, wrap-around and invalid pointers"
+cc "${flags[@]}" tests/m1.c src/{mhi_host,qrtr_m1}.c -o "$work/m1"
+"$work/m1"
+echo "PASS: IPCR completion and QRTR/WLFW/QMI validation"
+cc "${flags[@]}" tests/m2.c src/{qrtr_m1,wlfw_m2,mhi_host,ce_m3a}.c -o "$work/m2"
+"$work/m2"
+echo "PASS: WLFW M2 memory requests, capabilities, BDF segmentation and M3 info"
+cc "${flags[@]}" tests/m3a.c src/{mhi_host,ce_m3a,wlfw_m2}.c -o "$work/m3a"
+"$work/m3a"
+echo "PASS: WLAN QMI, window addressing, CE DMA and wrap/recycle, HTC READY"
+cc "${flags[@]}" tests/m3b.c src/{mhi_host,ce_m3a,wlfw_m2,wmi_m3b}.c -o "$work/m3b"
+"$work/m3b"
+echo "PASS: CE TX, HTC credits, WMI service extensions, host memory, WMI READY and HTT version"
+cc "${flags[@]}" tests/m4a.c src/htt_m4a.c -o "$work/m4a"
+"$work/m4a"
+cc "${flags[@]}" tests/m4b.c src/wmi_m4b.c -o "$work/m4b"
+"$work/m4b"
+cc "${flags[@]}" -I tests/mock tests/bar.c src/{bar_windows,boot_mmio_windows,wcn}.c -o "$work/bar"
+"$work/bar"
+echo "PASS: BAR0 pairing, translation, bind failure, retry and release"
+if [[ $# -gt 0 ]]; then
+    python3 tests/package.py "$1"
+    unzip -p "$1" New/Wlan/wlanfw20.mbn > "$work/fw.bin"
+    "$work/dma" "$work/fw.bin"
+    echo "PASS: New/Wlan firmware through DMA + boot session (simulated MMIO)"
+fi

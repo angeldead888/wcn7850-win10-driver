@@ -1,0 +1,6 @@
+# Теги и id WMI/OEM, неизвестные события
+
+- Имена событий и констант — только из `tools/m4-symbols.ps1` (build/m4-symbols.md), не ручным подсчётом enum. 0x1D00A = WMI_WLAN_FREQ_AVOID_EVENTID (приходит ~1 с после LRO, 16 байт, не разбирается). План M3: [m3-plan.md](../archive/m3-plan.md). План M4: [m4-plan.md](../archive/m4-plan.md).
+- WMI TLV-теги по qwz (enum посчитан скриптом, якорь 0x301 сходится): INIT 74, RESOURCE_CONFIG 75, HOST_MEMORY_CHUNK 76, SERVICE_READY_EXT 428, PDEV_SET_HW_MODE_CMD 515, PDEV_SET_HW_MODE_RESPONSE 518, HW_MODE_CAPABILITIES 529, SOC_MAC_PHY_HW_MODE_CAPS 530, SERVICE_AVAILABLE 559, SERVICE_READY_EXT2 0x334. SERVICE_AVAILABLE: TLV 559 (segment_offset + 4 слова) + ARRAY_UINT32 любой длины (берутся первые 4 слова), ошибка разбора не фатальна. Подтверждено кадром 0.7.0.25. [Разбор](../archive/m3b-0.7.0.25-analysis.md)
+- Холодный прогон 0.7.0.26 (oem49, принят базой) подтвердил путь M3b: OEM шлёт mem_reqs=0; после WMI INIT, до READY, приходят 0x16005 UPDATE_FW_MEM_DUMP, 0xB00B (имени нет в qwz/ath12k), 2× 0x3A003 REG_CHAN_LIST_CC_EXT, после DBS — 0x1D021 (имени нет). HTT version 3.157. [Отчёт](../archive/mhi-0.7.0.26-m3b.md)
+- ath12k wmi.h (master, 10.12.2026, build/ath12k-reference) подтверждает эти значения тегов и id 1/2/3; у общих имён enum расхождений с qwz нет.
