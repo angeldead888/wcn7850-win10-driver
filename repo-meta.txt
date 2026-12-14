@@ -1,0 +1,14 @@
+Description:
+Unofficial experimental Windows 10 x64 driver for the Qualcomm WCN7850 / NCM865 Wi-Fi card (PCI 17CB:1107). KMDF/NDIS miniport based on OpenBSD qwz: boots the firmware over MHI/QMI and joins WPA2-Personal networks. Research code, test-signing only, no firmware included.
+
+Topics:
+windows-driver
+wifi
+wcn7850
+qualcomm
+ndis
+kmdf
+windows-10
+wpa2
+openbsd
+fastconnect-7800

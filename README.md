@@ -1,104 +1,120 @@
-# WCN7850 / NCM865 — экспериментальный драйвер Wi-Fi для Windows 10 x64
+Русская версия → [README.ru.md](README.ru.md)
 
-*Experimental, diagnostic NDIS miniport for the Qualcomm WCN7850 (FastConnect 7800, module NCM865) on Windows 10 x64.
-Research code: WPA2-Personal station works on one test machine. Not a product. Documentation is in Russian.*
+# WCN7850 / NCM865 — unofficial Wi-Fi driver for Windows 10 x64
 
-Диагностический минипорт NDIS 6.50 (802.3 наружу) для PCI `17CB:1107`, подсистема `105B:E0F7` (модуль NCM865),
-Windows 10 21H2 x64 (19044). Написан с нуля под KMDF/NDIS; основной эталон — драйвер OpenBSD qwz(4).
-Цель — обычная станция WPA2-Personal на Windows 10, где штатного драйвера для этой карты нет.
+An unofficial, experimental driver for the **Qualcomm WCN7850** Wi-Fi chip (FastConnect 7800, M.2 module **NCM865**,
+PCI `17CB:1107`, subsystem `105B:E0F7`) on **Windows 10 x64** (21H2, build 19044).
 
-## Статус (0.7.0.67, 14.12.2026)
+Qualcomm ships drivers for this card for Windows 11 only. This project is a from-scratch KMDF/NDIS 6.50 miniport that
+boots the card's own firmware, talks to it over MHI/QMI/WMI/HTT and joins a WPA2-Personal network. It is research code:
+it works on one test machine and is **not** a product. Most design notes and reports are in Russian; this page,
+[docs/STATUS.md](docs/STATUS.md) and [docs/NOTES-INDEX.md](docs/NOTES-INDEX.md) are in English.
 
-| Этап | Результат на железе | Отчёт |
+The main reference was the OpenBSD [qwz(4)](https://github.com/openbsd/src/blob/master/sys/dev/ic/qwz.c) driver; Linux
+ath12k and MHI were used only to cross-check the protocol (no GPL code was copied).
+
+## Status
+
+Current version: **0.7.0.67** (14 Dec 2026). Every milestone below was verified on real hardware; the linked reports are in Russian.
+
+| Milestone | Verified on hardware | Report |
 |---|---|---|
-| M1 | Загрузка прошивки по MHI, связь с ней по QRTR/QMI | [mhi-0.7.0.16-m1](build/archive/mhi-0.7.0.16-m1.md) |
-| M2 | WLFW готова (OEM-прошивка) | [mhi-0.7.0.22-m2-oem](build/archive/mhi-0.7.0.22-m2-oem.md) |
-| M3 | CE, HTC, WMI READY, MAC | [mhi-0.7.0.26-m3b](build/archive/mhi-0.7.0.26-m3b.md) |
-| M4 | Сканирование 24 каналов | [mhi-0.7.0.33-m4d](build/archive/mhi-0.7.0.33-m4d.md) |
-| M5 | Открытая сеть: DHCP, ping 20/20 | [mhi-0.7.0.43-m5c3-3](build/archive/mhi-0.7.0.43-m5c3-3.md) |
-| M6 | WPA2-PSK (CCMP), смена GTK | [mhi-0.7.0.50-m6-5b2](build/archive/mhi-0.7.0.50-m6-5b2.md) |
-| M7 | REO/BA, PN, отключение, восстановление R1–R4, 2100 с под нагрузкой | [mhi-0.7.0.66-m7-11b](build/mhi-0.7.0.66-m7-11b.md) |
-| M8-1 | TX без потерь: ping 900/900, GTK 35/35 | [mhi-0.7.0.67-m8-1](build/mhi-0.7.0.67-m8-1.md) |
+| M1 | Firmware loaded over MHI; QRTR/QMI link to it | [mhi-0.7.0.16-m1](build/archive/mhi-0.7.0.16-m1.md) |
+| M2 | WLFW (firmware service) ready with the OEM firmware | [mhi-0.7.0.22-m2-oem](build/archive/mhi-0.7.0.22-m2-oem.md) |
+| M3 | Copy engines, HTC, WMI READY, MAC address read | [mhi-0.7.0.26-m3b](build/archive/mhi-0.7.0.26-m3b.md) |
+| M4 | Scan of 24 channels (2.4 and 5 GHz) | [mhi-0.7.0.33-m4d](build/archive/mhi-0.7.0.33-m4d.md) |
+| M5 | Open network: association, DHCP, ping 20/20 | [mhi-0.7.0.43-m5c3-3](build/archive/mhi-0.7.0.43-m5c3-3.md) |
+| M6 | WPA2-PSK (CCMP) 4-way handshake, group key rekey | [mhi-0.7.0.50-m6-5b2](build/archive/mhi-0.7.0.50-m6-5b2.md) |
+| M7 | Block Ack/REO, replay (PN) check, disconnect, recovery R1–R4, 2100 s run under load | [mhi-0.7.0.66-m7-11b](build/mhi-0.7.0.66-m7-11b.md) |
+| M8-1 | Lossless TX under load: 0 dropped packets, ping 900/900, ~130 Mbit/s down / ~117 up, 35/35 rekeys | [mhi-0.7.0.67-m8-1](build/mhi-0.7.0.67-m8-1.md) |
 
-Подробное состояние и открытые вопросы — [HANDOFF.md](HANDOFF.md). Справка по подсистемам — [build/notes/INDEX.md](build/notes/INDEX.md),
-архив отчётов по вехам — [build/archive/INDEX.md](build/archive/INDEX.md).
+**Works:** one WPA2-Personal (CCMP) network, DHCP, normal IP traffic, group key rekeying, disconnect and limited
+recovery. WPA2 was tested against a hostapd access point on 5 GHz channel 44 (HT40).
 
-Чего нет: WDI (Windows видит карту как Ethernet, а не как Wi-Fi-адаптер), выбор сети из интерфейса Windows
-(SSID задаётся в INF, пароль — через `wpa-key.ps1`), WPA3, роуминг, энергосбережение, Wi-Fi 6/7-возможности, Bluetooth,
-Windows 11.
+**Does not work / not implemented:**
+- **WDI** — Windows sees the card as an *Ethernet* adapter, not as Wi-Fi: no network list, no Wi-Fi UI. The SSID is set
+  in the INF, the passphrase with `wpa-key.ps1` (stored with DPAPI).
+- **WPA3** (SAE), WPA2-Enterprise, networks that require PMF (802.11w), roaming.
+- **6 GHz**, Wi-Fi 6/7 features (HE/EHT, MLO), power saving, Bluetooth.
+- **Signing** — no production or WHQL signature; test signing only.
+- Driver restart without a power cycle, Windows 11, other WCN7850 modules.
 
-## ⚠️ Предупреждения
+See [docs/STATUS.md](docs/STATUS.md) for open questions.
 
-- **Это исследовательский код уровня ядра.** Ошибка в драйвере — это BSOD, зависание или порча памяти. Используйте только на
-  машине, которую не жалко, с резервной копией и доступом к восстановлению. Прочитайте [ROLLBACK.md](ROLLBACK.md) до установки.
-- Драйвер не подписан для производства: нужен режим тестовой подписи (`bcdedit /set testsigning on`), который требует
-  отключить Secure Boot и приостановить BitLocker. Это снижает защищённость системы.
-- Драйвер выделяет DMA-память ниже 4 ГБ и удерживает её до выключения питания; после выгрузки драйвера ПК нужно
-  **обесточить** перед следующим запуском (карта продолжает DMA). Повторный старт без холодной загрузки не поддерживается.
-- Проверен на одном экземпляре железа (`PCI\VEN_17CB&DEV_1107&SUBSYS_E0F7105B&REV_01`). Другие подсистемы и ревизии
-  WCN7850 не проверялись; INF привязан только к этому ID.
-- Прошивка в репозитории **не распространяется** (см. ниже).
-- Нет никаких гарантий — см. [LICENSE](LICENSE).
+## ⚠️ Warnings
 
-## Структура
+- **This is experimental kernel code.** A bug means a blue screen, a hang or memory corruption. Use a spare machine,
+  have a backup and a way to recover it. Read [ROLLBACK.md](ROLLBACK.md) (Russian) before installing.
+- **Test-signing mode is required** (`bcdedit /set testsigning on`). It requires **Secure Boot to be disabled** and
+  BitLocker to be suspended, which weakens the security of the system.
+- **DMA is held until power-off.** The driver allocates DMA memory below 4 GB and never releases it while the card can
+  still write to it. After the driver stops, **fully power off the PC (cut power, not just restart)** before loading it
+  again. A warm restart of the driver is not supported and may hang the system.
+- Memory below 4 GB must not be fragmented at start (about 15.4 MB contiguous for the firmware). Starting virtual
+  machines before the driver loads has made the start fail.
+- Tested on one card only (`PCI\VEN_17CB&DEV_1107&SUBSYS_E0F7105B&REV_01`); the INF matches only this ID.
+- No firmware is included (see below). No warranty of any kind — see [LICENSE](LICENSE).
 
-| Путь | Что |
+## Building
+
+Requirements: [Enterprise WDK](https://learn.microsoft.com/windows-hardware/drivers/download-the-wdk) for Windows 10,
+version 2004 (eWDK 19041, Visual Studio 2019 Build Tools), and your own code-signing test certificate.
+
+1. Mount or unpack the eWDK. Edit the paths in `ewdk-build.cmd` (eWDK location and project directory).
+2. Build the driver (`/W4 /WX`): `cmd /c ewdk-build.cmd` → `x64\Debug\wcn7850.sys`.
+3. Model tests (no hardware needed): `build\m3b-test-0.7.0.67\run.cmd`. They use MSVC from the eWDK and need
+   `um\x64` libraries from the eWDK ISO (drive letter in `WCN_ISO`). Expected result: `ALL PASS`.
+   `tests/run.sh` (gcc/clang) covers only the early stages (up to M4b) and is not maintained.
+4. Put the firmware files next to `wcn7850.sys`, run `InfVerif`, sign the SYS, run `Inf2Cat`, sign the CAT
+   (`signtool sign /fd sha256 ...`).
+5. Install on a test-signing machine: `pnputil /add-driver wcn7850.inf /install`. The run procedure and diagnostics
+   (ETW) are in `run-m3b.ps1` and [README-dev.md](README-dev.md) (Russian).
+
+Details: [build/notes/build.md](build/notes/build.md) (Russian). Paths in scripts and reports were anonymized:
+`<root>` stands for the original working directory, where the project lived in `<root>\NCM865-Win10-Codex-Handoff\WCN7850`.
+Replace it with your own paths. No prebuilt `.sys`/`.cat` files are provided.
+
+## Firmware
+
+Qualcomm firmware and board data belong to their owners and are **not distributed** here. The driver reads them from
+the directory of the loaded `wcn7850.sys`, so they must be in the driver package next to the SYS before `Inf2Cat`:
+
+| File | Source |
 |---|---|
-| `src/` | драйвер: `wdi_miniport.c` — вход и этапы; `mhi_*`, `boot_*` — загрузка; `qrtr_m1`, `wlfw_m2` — QMI; `ce_*`, `wmi_*`, `htt_*` — команды; `rx_*`, `tx_*`, `reo_*` — данные; `wpa*`, `rsn`, `m6_*` — WPA2 |
-| `tests/` | модельные тесты на каждый этап (C, без железа), `frames/` — кадры из ETW, `mock/` — заглушки WDK |
-| `tools/` | генераторы и сверка констант, разбор ETW, проверка тестовой точки |
-| `wcn7850.inf`, `wcn7850.vcxproj` | пакет и проект WDK |
-| `ewdk-build.cmd`, `build-core.cmd` | сборка в eWDK |
-| `run-m3b.ps1`, `wpa-key.ps1`, `clear-m2-marker.ps1`, `identify.ps1` | прогон, пароль Wi-Fi (DPAPI), маркер холодного старта, опознание карты |
-| `build/notes/` | справка по темам |
-| `build/*.md`, `build/archive/*.md`, `build/review-codex/` | планы и отчёты по вехам, ревью |
-| `CLAUDE.md`, `HANDOFF.md`, `START-HERE.md`, `README-dev.md` | правила разработки, состояние, исходное задание, рабочий README |
+| `wlanfw20.mbn` | Qualcomm WLAN driver package 3.1.0.1794 for the NCM865 module (`New/Wlan`), SHA-256 `27634b3cd3d676cf28171b2c22b1eccdc3d6c86f9d4e78a2aacf77ebf25aa1e3` |
+| `bdwlan_wcn785x_2p0_ncm865.elf` | same package, SHA-256 `44846045988e12fbac491a8de6f17db30d8f9ca464619f9d8c919b52d0e70978` |
+| `regdb.bin`, `phy_ucode20.elf` | same package |
 
-Пути в скриптах и отчётах обезличены: `<root>` — каталог, где лежала рабочая копия (в ней проект находился в
-`<root>\NCM865-Win10-Codex-Handoff\WCN7850`). Перед запуском скриптов подставьте свои пути. MAC-адреса и адреса сети
-заменены (`XX:XX:XX:XX:XX:XX`, `192.0.2.x`; в тестах — `02:00:00:00:00:0N`).
+The package is the Windows 11 driver distributed by the laptop or module vendor. Use only files you obtained lawfully and
+whose terms allow this use. Firmware from `linux-firmware` (`ath12k/WCN7850/hw2.0`) uses a different board-data format
+and has not been tested with this driver.
 
-## Сборка
+## Repository layout
 
-Нужны [Enterprise WDK](https://learn.microsoft.com/windows-hardware/drivers/download-the-wdk) для Windows 10 2004
-(eWDK 19041, VS 2019 Build Tools) и тестовый сертификат подписи кода.
-
-1. Распаковать или смонтировать eWDK; в `ewdk-build.cmd` указать путь к нему и к каталогу проекта.
-2. Сборка драйвера (`/W4 /WX`): `cmd /c ewdk-build.cmd` → `x64\Debug\wcn7850.sys`.
-3. Модельные тесты: `build\m3b-test-0.7.0.67\run.cmd` (MSVC из eWDK; для линковки нужен `um\x64` из ISO eWDK,
-   буква диска — переменная `WCN_ISO`), ожидается `ALL PASS`. `tests/run.sh` (gcc/clang) покрывает только ранние
-   этапы (до M4b) и не поддерживается.
-4. Положить файлы прошивки рядом с `wcn7850.sys`, `InfVerif`, подписать SYS, `Inf2Cat`, подписать CAT своим тестовым
-   сертификатом (`signtool sign /fd sha256 ...`).
-5. Установка: `pnputil /add-driver wcn7850.inf /install` на машине в режиме тестовой подписи. Порядок прогона и
-   диагностики — [README-dev.md](README-dev.md) и `run-m3b.ps1`.
-
-Подробности — [build/notes/build.md](build/notes/build.md). Готовые `.sys`/`.cat` в репозиторий не входят.
-
-## Прошивка
-
-Файлы прошивки Qualcomm и board data (BDF) принадлежат их владельцам и здесь не распространяются. Драйвер читает их из
-каталога, где лежит загруженный `wcn7850.sys` (`DriverDirectoryImage`), поэтому их нужно положить в пакет рядом с SYS
-до `Inf2Cat`:
-
-| Файл | Откуда |
+| Path | Contents |
 |---|---|
-| `wlanfw20.mbn` | OEM-пакет драйвера Qualcomm WLAN 3.1.0.1794 для модуля NCM865 (ветка `New/Wlan`), SHA-256 `27634b3cd3d676cf28171b2c22b1eccdc3d6c86f9d4e78a2aacf77ebf25aa1e3` |
-| `bdwlan_wcn785x_2p0_ncm865.elf` | тот же пакет, SHA-256 `44846045988e12fbac491a8de6f17db30d8f9ca464619f9d8c919b52d0e70978` |
-| `regdb.bin`, `phy_ucode20.elf` | тот же пакет |
+| `src/` | the driver: `wdi_miniport.c` — entry point and stages; `mhi_*`, `boot_*` — boot; `qrtr_m1`, `wlfw_m2` — QMI; `ce_*`, `wmi_*`, `htt_*` — commands; `rx_*`, `tx_*`, `reo_*` — data path; `wpa*`, `rsn`, `m6_*` — WPA2 |
+| `tests/` | model tests for each stage (plain C, no hardware), `frames/` — frames captured via ETW, `mock/` — WDK stubs |
+| `tools/` | constant generators and cross-checks, ETW frame decoder, test access point checks |
+| `wcn7850.inf`, `wcn7850.vcxproj` | driver package and WDK project |
+| `ewdk-build.cmd`, `build-core.cmd` | build scripts for the eWDK |
+| `run-m3b.ps1`, `wpa-key.ps1`, `clear-m2-marker.ps1`, `identify.ps1` | test run, Wi-Fi passphrase (DPAPI), cold-start marker, card identification |
+| `docs/` | English status summary and notes index |
+| `build/notes/` | technical notes by topic (Russian) — index in English: [docs/NOTES-INDEX.md](docs/NOTES-INDEX.md) |
+| `build/*.md`, `build/archive/*.md`, `build/review-codex/` | milestone plans, run reports and reviews (Russian) |
+| `CLAUDE.md`, `HANDOFF.md`, `START-HERE.md`, `README-dev.md` | development rules, current state, original brief, developer README (Russian) |
 
-Пакет поставляется производителем ноутбука/модуля вместе с драйвером для Windows 11. Используйте только файлы, которые вы
-получили законно и условия которых это позволяют. Прошивка из `linux-firmware` (`ath12k/WCN7850/hw2.0`) имеет другой
-формат board data и с этой сборкой не проверялась.
+MAC and network addresses in reports were replaced (`XX:XX:XX:XX:XX:XX`, `192.0.2.x`; in tests `02:00:00:00:00:0N`).
 
-## Благодарности
+## Acknowledgements
 
-- **Stefan Sperling** и разработчики OpenBSD — драйвер [qwz(4)](https://github.com/openbsd/src/blob/master/sys/dev/ic/qwz.c),
-  основной эталон этого проекта.
-- **Damien Bergamini** и разработчики OpenBSD net80211 — логика 4-way handshake и CCMP.
-- Разработчики Linux **ath12k** и **MHI** (Qualcomm Innovation Center, The Linux Foundation) — сверка протокола.
-- Точные ревизии всех эталонов — [build/notes/sources.md](build/notes/sources.md).
+- **Stefan Sperling** and the OpenBSD developers — the [qwz(4)](https://github.com/openbsd/src/blob/master/sys/dev/ic/qwz.c)
+  driver, the main reference for this project.
+- **Damien Bergamini** and the OpenBSD net80211 developers — 4-way handshake and CCMP logic.
+- The Linux **ath12k** and **MHI** developers (Qualcomm Innovation Center, The Linux Foundation) — protocol cross-checks.
+- Exact revisions of all references: [build/notes/sources.md](build/notes/sources.md).
 
-## Лицензия
+## License
 
-[ISC](LICENSE), с уведомлениями авторов OpenBSD qwz(4) и net80211 для производных частей. Прошивка в лицензию не входит.
+[ISC](LICENSE), with the notices of the OpenBSD qwz(4) and net80211 authors for the derived parts. Firmware is not
+covered by this license.
